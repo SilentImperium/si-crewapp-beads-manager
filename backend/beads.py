@@ -158,14 +158,23 @@ def _stub_create(title: str, **kw: Any) -> dict[str, Any]:
 # real backend (`bd` CLI) - flags to confirm in Phase 0
 
 def _run(argv: list[str], *, cwd: str | None = None, timeout: int = 90) -> dict[str, Any]:
-    if not shutil.which(_bd()):
-        raise ToolchainUnavailable(f"`{_bd()}` CLI is not installed")
+    import platform
+    bd_name = _bd()
+    resolved = shutil.which(bd_name)
+    if not resolved:
+        raise ToolchainUnavailable(f"`{bd_name}` CLI is not installed")
+    # On Windows, npm-installed CLIs are .CMD shims that need shell=True
+    use_shell = (
+        platform.system() == "Windows"
+        and resolved.upper().endswith((".CMD", ".BAT"))
+    )
     proc = subprocess.run(
-        [_bd(), *argv],
+        [resolved, *argv],
         cwd=cwd or None,
         capture_output=True,
         text=True,
         timeout=timeout,
+        shell=use_shell,
     )
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout).strip()

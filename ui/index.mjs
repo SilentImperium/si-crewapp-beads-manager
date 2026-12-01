@@ -222,7 +222,7 @@ export default function BeadsManagerApp() {
     return { ...c, ready: readyBeads.length, total: beads.length }
   }, [beads, readyBeads])
 
-  const do = useCallback(
+  const run = useCallback(
     async (fn, okMsg) => {
       setBusy(true)
       setError("")
@@ -242,16 +242,16 @@ export default function BeadsManagerApp() {
   )
 
   const onCreate = () =>
-    do(
+    run(
       () => createBead({ ...c }),
       `created bead for "${c.title || "(untitled)"}"`
     ).then(() => {
       if (!(error)) setC({ title: "", repo: "", product: "", issue_url: "", priority: "p2" })
     })
 
-  const onSync = (dir) => do(() => syncStore(dir), `sync ${dir} ok`)
+  const onSync = (dir) => run(() => syncStore(dir), `sync ${dir} ok`)
   const onClaim = () =>
-    do(
+    run(
       () =>
         claimNext("operator").then((r) => {
           if (r.empty) throw new Error("ready frontier is empty - nothing to claim")
@@ -261,11 +261,11 @@ export default function BeadsManagerApp() {
       (r) => (r.empty ? "" : `claimed ${r.bead.id} -> ${r.task && r.task.title}`)
     )
 
-  const onHeartbeat = (bid) => do(() => heartbeat(bid), `heartbeat ${bid}`)
-  const onApprove = (bid, on) => do(() => approveBead(bid, on), `approval ${on ? "granted" : "revoked"}`)
+  const onHeartbeat = (bid) => run(() => heartbeat(bid), `heartbeat ${bid}`)
+  const onApprove = (bid, on) => run(() => approveBead(bid, on), `approval ${on ? "granted" : "revoked"}`)
 
   const onComplete = () =>
-    do(
+    run(
       async () => {
         const r = await completeBead({
           bead_id: complete.bead_id,
@@ -286,14 +286,14 @@ export default function BeadsManagerApp() {
     )
 
   const onIntake = () =>
-    do(async () => {
+    run(async () => {
       const r = await getIntake(iq.owner, iq.repo)
       setIntake(r)
       return { flash: `radar ${r.radar_available ? "on" : "off"} · ${r.eligible.length} eligible` }
     })
 
   const onIntakeCreate = (it) =>
-    do(
+    run(
       () =>
         createBead({
           title: it.title,
@@ -305,14 +305,14 @@ export default function BeadsManagerApp() {
     )
 
   const onLearn = () =>
-    do(async () => {
+    run(async () => {
       const r = await getLearnings(lq)
       setLearnings(r)
       return { flash: `${r.count} learnings` }
     })
 
   const onSaveCfg = () =>
-    do(async () => {
+    run(async () => {
       const r = await saveConfig(cfg)
       setCfg(r)
       return { flash: "settings saved" }
@@ -371,8 +371,8 @@ export default function BeadsManagerApp() {
             h("div", null,
               h("div", { fontWeight: 600 }, "Toolchain not ready"),
               h("div", { style: { opacity: .85, marginTop: 2 } },
-                tc.reason || "bd CLI missing. Install Beads + Dolt, or enable dry_run in Settings."))),
-      null,
+                tc.reason || "bd CLI missing. Install Beads + Dolt, or enable dry_run in Settings.")))
+      : null,
 
     // summary strip
     h("div", { className: "bm-strip" },
@@ -489,8 +489,7 @@ export default function BeadsManagerApp() {
             intake && !intake.radar_available
               ? h("div", { className: "bm-banner", style: { marginTop: 12 } }, h(CircleAlert, { size: 16, color: "#ffb000" }),
                   "Issue Radar is off - use manual bead creation (Beads tab) with the issue URL.")
-              : null)
-        ),
+              : null),
           intake && intake.eligible.length > 0
             ? h("div", { className: "bm-card" },
                 h(CardHead, { icon: ListChecks, title: `Eligible · ${intake.eligible.length}` }),
@@ -536,7 +535,6 @@ export default function BeadsManagerApp() {
                   ))
               : h("div", { style: { marginTop: 12, color: "#8b98ad", fontSize: 13 } },
                   learnings ? "No learnings recorded yet - beads gain them via decisions/lesson fields." : "Search to load learnings."))
-        )
       : null,
 
     // ---- SETTINGS TAB ----

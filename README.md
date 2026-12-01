@@ -19,41 +19,118 @@ Crew memory    →  knowledge / preferences
 - **Issue Radar intake**: auto-creates beads from eligible issues (idempotent, Radar-off-tolerant)
 - Degrades gracefully: runs in **dry-run** (local JSON stub) when `bd`/Dolt are absent
 
-## Phase 0 — Toolchain setup (host)
+## Phase 0 — Toolchain setup
 
 The app loads and runs in dry-run without any of this. To get real beads:
 
-1. **Install the Beads CLI** (`bd`) and **Dolt**.
-   ```bash
-   # Dolt
-   brew install dolt          # macOS
-   # or: https://docs.dolthub.com/docs/start/dolt/quickstart
+### 1. Install Dolt
 
-   # Beads CLI
-   # (see the Beads project for your platform's install method)
-   ```
+<details>
+<summary><b>macOS / Linux</b></summary>
 
-2. **Start a Dolt server** (server mode = multi-writer; embedded is single-writer).
-   ```bash
-   dolt sql -server
-   # or: dolt start --port 3306
-   ```
+```bash
+# macOS
+brew install dolthub/tap/dolt
 
-3. **Create the single cross-repo factory-ledger store** (git + Dolt) with a `.beads/` store.
-   ```bash
-   mkdir si-factory-ledger && cd si-factory-ledger
-   git init
-   bd init          # creates .beads/ store
-   ```
+# Linux (Debian/Ubuntu)
+curl -s https://repo.dolthub.com/install.sh | bash
+```
 
-4. **Confirm `bd` subcommands/flags** against your installed version — they are isolated in
-   `backend/beads.py::_cmd_*` so only that file needs updating if flags change.
+</details>
 
-5. **Configure the app** (Settings tab in the UI, or `config.py`):
-   - `dolt_url` — Dolt server connection string
-   - `store_path` — path to the factory-ledger store
-   - `github_token` — for PR/CI reads (masked in UI)
-   - `dry_run: true` — exercise the full loop without the toolchain
+<details>
+<summary><b>Windows</b></summary>
+
+```powershell
+# Winget
+winget install Dolt.Dolt
+
+# or Scoop
+scoop install dolt
+```
+
+</details>
+
+### 2. Install the Beads CLI (`bd`)
+
+<details>
+<summary><b>macOS / Linux</b></summary>
+
+```bash
+# Go (if you have it)
+go install github.com/your-org/beads/cmd/bd@latest
+
+# or download a prebuilt binary from the Beads project releases
+```
+
+</details>
+
+<details>
+<summary><b>Windows</b></summary>
+
+```powershell
+# Go (if you have it)
+go install github.com/your-org/beads/cmd/bd@latest
+
+# or download a prebuilt .exe from the Beads project releases
+# and add to %PATH%
+```
+
+</details>
+
+### 3. Start a Dolt server
+
+<details>
+<summary><b>macOS / Linux</b></summary>
+
+```bash
+# Server mode (multi-writer)
+dolt sql -server --port 3306
+
+# or
+dolt start --port 3306
+```
+
+</details>
+
+<details>
+<summary><b>Windows</b></summary>
+
+```powershell
+# Server mode (multi-writer)
+dolt sql -server --port 3306
+
+# or
+dolt start --port 3306
+```
+
+</details>
+
+> Server mode supports multiple concurrent writers. Embedded mode is single-writer only.
+
+### 4. Create the factory-ledger store
+
+```bash
+mkdir si-factory-ledger && cd si-factory-ledger
+git init
+bd init          # creates .beads/ store
+```
+
+### 5. Confirm `bd` flags
+
+Subcommands/flags are isolated in [`backend/beads.py`](backend/beads.py) (`_cmd_*` functions).
+If your `bd` version differs, only that file needs updating.
+
+### 6. Configure the app
+
+Settings tab in the UI, or `backend/config.py`:
+
+| Key | Purpose |
+|---|---|
+| `dolt_url` | Dolt server connection string |
+| `store_path` | Path to the factory-ledger store |
+| `github_token` | For PR/CI reads (masked in UI) |
+| `dry_run` | `true` = exercise the full loop without the toolchain |
 
 ## Repository layout
 
@@ -76,7 +153,7 @@ python -m compileall backend
 # Run the gateway with the app enabled, then open:
 #   /apps/si-crewapp-beads-manager
 
-# Enable dry-run in Settings to exercise the full loop
+# Enable dry_run in Settings to exercise the full loop
 # without bd/Dolt installed.
 ```
 

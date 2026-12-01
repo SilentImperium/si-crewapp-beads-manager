@@ -30,7 +30,7 @@ The app loads and runs in dry-run without any of this. To get real beads:
 
 ```bash
 # macOS
-brew install dolthub/tap/dolt
+brew install dolt
 
 # Linux (Debian/Ubuntu)
 curl -s https://repo.dolthub.com/install.sh | bash
@@ -42,14 +42,14 @@ curl -s https://repo.dolthub.com/install.sh | bash
 <summary><b>Windows</b></summary>
 
 ```powershell
-# Winget
+# Download from: https://github.com/dolthub/dolt/releases
+# or via winget (if available)
 winget install Dolt.Dolt
-
-# or Scoop
-scoop install dolt
 ```
 
 </details>
+
+Docs: [dolthub.com/docs/start/dolt/quickstart](https://docs.dolthub.com/docs/start/dolt/quickstart)
 
 ### 2. Install the Beads CLI (`bd`)
 
@@ -57,10 +57,14 @@ scoop install dolt
 <summary><b>macOS / Linux</b></summary>
 
 ```bash
-# Go (if you have it)
-go install github.com/your-org/beads/cmd/bd@latest
+# Homebrew (recommended)
+brew install beads
 
-# or download a prebuilt binary from the Beads project releases
+# or one-line install script
+curl -fsSL raw.githubusercontent.com/gastownhall/beads/main/scripts/install.sh | bash
+
+# or npm
+npm install -g @beads/bd
 ```
 
 </details>
@@ -69,14 +73,22 @@ go install github.com/your-org/beads/cmd/bd@latest
 <summary><b>Windows</b></summary>
 
 ```powershell
-# Go (if you have it)
-go install github.com/your-org/beads/cmd/bd@latest
+# npm (recommended — installs a bd.cmd shim)
+npm install -g @beads/bd
 
-# or download a prebuilt .exe from the Beads project releases
+# or download a prebuilt binary from:
+# https://github.com/gastownhall/beads/releases
 # and add to %PATH%
 ```
 
+> **Note:** When installed via npm on Windows, `bd` is a `.cmd` shim.
+> Node's `execFile`/`spawn` need `shell: true` to run it.
+
 </details>
+
+Verify: `bd version`
+
+Docs: [beads.gascity.com](https://beads.gascity.com/) · [github.com/gastownhall/beads](https://github.com/gastownhall/beads)
 
 ### 3. Start a Dolt server
 

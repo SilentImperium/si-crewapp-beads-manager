@@ -1,11 +1,12 @@
 # Python
 __pycache__/
 *.pyc
+*.pyo
 
-# local scratch
-*.log
-.DS_Store
+# App data (dry-run stub store, config, ledger)
+.data/
 
-# per-user data lives in the app data dir, not the repo
-data/
-beads-stub.json
+# IDE
+.idea/
+.vscode/
+*.swp

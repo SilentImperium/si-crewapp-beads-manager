@@ -62,13 +62,17 @@ def bound() -> Any | None:
 
 
 def app_data_dir() -> Path:
-    """The app's data directory (``ctx.data_dir``), created on first use."""
+    """The app's data directory (``ctx.data_dir``), created on first use.
+
+    Falls back to a local ``.data`` directory next to the backend package when
+    the gateway context has no ``data_dir`` (e.g. older gateways or standalone
+    runs), so the app is always operable.
+    """
     ctx = bound()
-    data_dir = getattr(ctx, "data_dir", None)
+    data_dir = getattr(ctx, "data_dir", None) if ctx is not None else None
     if data_dir is None:
-        raise RuntimeError(
-            "beads-manager has no data directory yet (register_routes has not run)"
-        )
+        # Fallback: <backend>/../.data  (i.e. the app root)
+        data_dir = str(Path(__file__).resolve().parent.parent / ".data")
     path = Path(data_dir)
     path.mkdir(parents=True, exist_ok=True)
     return path

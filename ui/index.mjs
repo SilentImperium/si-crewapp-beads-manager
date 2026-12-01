@@ -373,7 +373,7 @@ export default function BeadsManagerApp() {
               h("div", { style: { opacity: .85, marginTop: 2 } },
                 tc.reason || "bd CLI missing. Install Beads + Dolt, or enable dry_run in Settings."),
               h("a", {
-                href: "https://github.com/SilentImperium/si-crewapp-beads-manager#phase-0--toolchain-setup-host",
+                href: "https://github.com/SilentImperium/si-crewapp-beads-manager#phase-0--toolchain-setup",
                 target: "_blank", rel: "noopener",
                 style: { display: "inline-block", marginTop: 6, fontSize: 12, color: "#7dffbe", textDecoration: "underline" }
               }, "Setup instructions →")))

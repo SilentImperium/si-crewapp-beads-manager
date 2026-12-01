@@ -1,0 +1,46 @@
+{
+  "name": "si-crewapp-beads-manager",
+  "version": "0.1.0",
+  "displayName": "SI Beads Manager",
+  "description": "The durable, cross-repository machine work ledger for your Kiro Crew fleet: turn eligible Issue Radar items into Beads, atomically claim ready work with leases, and close beads only when the PR is merged, CI is green and a human has approved - all synced through Dolt.",
+  "author": "Silent Imperium",
+  "license": "MIT",
+  "iconPath": "assets/icon.png",
+  "minKiroCrewVersion": "0.7.2",
+  "defaultEnabled": false,
+  "tags": ["beads", "dolt", "issue-radar", "work-ledger", "orchestration", "developer-tools"],
+  "platform": {
+    "os": ["windows", "linux", "macos"]
+  },
+  "highlights": [
+    "Turn eligible Issue Radar items into Beads, using the GitHub issue URL as the external reference",
+    "Atomic claim / lease / heartbeat of the ready frontier so concurrent workers never double-up",
+    "Hard completion gate: a bead closes only when the PR is merged, CI is green and a human approved",
+    "Cross-product learnings feed: decisions and lessons across every product, in one ledger",
+    "Syncs the ledger through Dolt (server mode) and degrades gracefully when the toolchain is off"
+  ],
+  "ui": {
+    "entry": "index.mjs",
+    "pages": [
+      {
+        "route": "/apps/si-crewapp-beads-manager",
+        "label": "SI Beads Manager",
+        "icon": "Layers"
+      }
+    ]
+  },
+  "backend": {
+    "hooks": {
+      "routes": "backend.app_hooks:register_routes",
+      "on_startup": "backend.app_hooks:on_startup",
+      "on_shutdown": "backend.app_hooks:on_shutdown"
+    }
+  },
+  "permissions": {
+    "api": [
+      "/apps/si-crewapp-beads-manager/api",
+      "/apps/si-crewapp-beads-manager/api/*"
+    ],
+    "storage": true
+  }
+}

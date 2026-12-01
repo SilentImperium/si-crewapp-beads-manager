@@ -29,7 +29,7 @@ from typing import Any
 
 from aiohttp import web
 
-from . import _host, beads, claims, config, gates, github, learn, ledger, radar
+from . import _host, beads, claims, config, gates, github, health, learn, ledger, radar
 
 logger = logging.getLogger("kirocrew.app.si-crewapp-beads-manager")
 
@@ -218,15 +218,7 @@ async def _learnings(request: web.Request, ctx: Any = None) -> web.Response:
 
 
 async def _health(request: web.Request, ctx: Any = None) -> web.Response:
-    cfg = config.load()
-    return web.json_response(
-        {
-            "toolchain": _toolchain(),
-            "github": {"token": bool(cfg.get("github_token"))},
-            "radar": radar.available(),
-            "dolt_url": cfg.get("dolt_url", ""),
-        }
-    )
+    return web.json_response(health.diagnose())
 
 
 def _safe_config(cfg: dict[str, Any]) -> dict[str, Any]:

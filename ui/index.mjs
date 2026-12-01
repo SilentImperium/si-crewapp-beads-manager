@@ -20,6 +20,7 @@ import {
   approveBead,
   getIntake,
   getLearnings,
+  getHealth,
   getConfig,
   saveConfig,
 } from "./lib.mjs"
@@ -198,6 +199,17 @@ export default function BeadsManagerApp() {
   // settings
   const [cfg, setCfg] = useState(null)
 
+  // health
+  const [health, setHealth] = useState(null)
+
+  const loadHealth = useCallback(async () => {
+    try {
+      setHealth(await getHealth())
+    } catch {
+      setHealth(null)
+    }
+  }, [])
+
   const loadBeads = useCallback(async () => {
     try {
       setData(await getBeads())
@@ -209,7 +221,8 @@ export default function BeadsManagerApp() {
   useEffect(() => {
     loadBeads()
     getConfig().then(setCfg).catch(() => {})
-  }, [loadBeads])
+    loadHealth()
+  }, [loadBeads, loadHealth])
 
   const tc = data && data.toolchain
   const beads = (data && data.beads) || []
@@ -395,6 +408,7 @@ export default function BeadsManagerApp() {
         ["beads", "Beads", ListChecks],
         ["intake", "Intake", GitBranch],
         ["learnings", "Learnings", BookOpen],
+        ["health", "Health", HeartPulse],
         ["settings", "Settings", Settings],
       ].map(([id, label, Icon]) =>
         h("button", { key: id, className: `bm-tab ${tab === id ? "on" : ""}`, onClick: () => setTab(id) },
@@ -540,6 +554,57 @@ export default function BeadsManagerApp() {
                   ))
               : h("div", { style: { marginTop: 12, color: "#8b98ad", fontSize: 13 } },
                   learnings ? "No learnings recorded yet - beads gain them via decisions/lesson fields." : "Search to load learnings."))
+      : null,
+
+    // ---- HEALTH TAB ----
+    tab === "health"
+      ? h("div", null,
+          h("div", { className: "bm-card" },
+            h(CardHead, { icon: HeartPulse, title: "Toolchain health", right:
+              health
+                ? h(Chip, { tone: health.ready ? "ok" : "warn" }, health.mode || "unknown")
+                : h(LoaderCircle, { size: 14 }) }),
+            health
+              ? h("div", null,
+                  health.checks.map((chk) => {
+                    const tone = chk.status === "ok" ? "ok" : (chk.status === "warn" ? "warn" : "dim")
+                    const Icon = chk.status === "ok" ? CircleCheck : CircleAlert
+                    return h("div", { key: chk.id, className: "bm-card", style: { marginTop: 8, padding: "10px 14px" } },
+                      h("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
+                        h(Icon, { size: 16, style: { color: tone === "ok" ? "#7dffbe" : tone === "warn" ? "#ffd98a" : "#9fb0c0" } }),
+                        h("span", { style: { fontWeight: 600, fontSize: 13 } }, chk.label),
+                        h(Chip, { tone }, chk.status)),
+                      h("div", { style: { marginTop: 4, fontSize: 12, color: "#8b98ad" } }, chk.detail),
+                      chk.remediate
+                        ? h("div", { style: { marginTop: 6 } },
+                            h("div", { className: "bm-term", style: { fontSize: 11 } },
+                              chk.remediate,
+                              h("button", {
+                                className: "bm-btn bm-btn-ghost",
+                                style: { marginLeft: 8, padding: "2px 8px", fontSize: 10 },
+                                onClick: () => { navigator.clipboard.writeText(chk.remediate); setFlash("copied") }
+                              }, "copy")))
+                        : null)
+                  })
+                )
+              : h("div", { className: "bm-mono" }, "loading health…"),
+            h("div", { style: { marginTop: 12 } },
+              h("button", { className: "bm-btn bm-btn-ghost", onClick: loadHealth },
+                h(RefreshCw, { size: 13 }), "Re-check"))
+          ),
+          h("div", { className: "bm-card" },
+            h(CardHead, { icon: Server, title: "Phase 0 setup guide" }),
+            h("div", { className: "bm-mono", style: { lineHeight: 1.7, fontSize: 12 } },
+              "1. Install the Beads CLI (bd) + Dolt.",
+              " 2. Start a Dolt server (server mode = multi-writer).",
+              " 3. Create the single cross-repo factory-ledger store (git + Dolt + bd init).",
+              " 4. Confirm bd flags against your installed version."),
+            h("a", {
+              href: "https://github.com/SilentImperium/si-crewapp-beads-manager#phase-0--toolchain-setup",
+              target: "_blank", rel: "noopener",
+              style: { display: "inline-block", marginTop: 8, fontSize: 12, color: "#7dffbe", textDecoration: "underline" }
+            }, "Full setup instructions →"))
+        )
       : null,
 
     // ---- SETTINGS TAB ----
